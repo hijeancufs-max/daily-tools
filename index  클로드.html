@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>일상 도구 모음</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    header p  { margin-top: 6px; opacity: 0.8; font-size: 14px; }
+
+    /* ── Layout ── */
+    .container { max-width: 780px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    /* ── Tab Nav ── */
+    .tabs {
+      display: flex;
+      background: white;
+      border-radius: 14px;
+      padding: 6px;
+      gap: 4px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      background: transparent;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: #f1f5f9; color: #4f46e5; }
+    .tab-btn.active { background: #4f46e5; color: white; }
+
+    /* ── Card ── */
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Tab pages ── */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── Form elements ── */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .row { display: flex; gap: 12px; }
+    .row .form-group { flex: 1; margin-bottom: 0; }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1e293b;
+      background: #f8fafc;
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #4f46e5;
+      background: white;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 42px;
+      padding: 4px 6px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      cursor: pointer;
+      outline: none;
+    }
+    input[type="color"]:focus { border-color: #4f46e5; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn-primary   { background: #4f46e5; color: white; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-secondary { background: #f1f5f9; color: #475569; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-danger    { background: #fee2e2; color: #dc2626; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    /* ══════════════════════════════
+       1. D-Day
+    ══════════════════════════════ */
+    .today-bar {
+      background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4f46e5;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .dday-form {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .dday-form .form-group { flex: 1; min-width: 140px; margin-bottom: 0; }
+
+    .dday-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .dday-empty {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 14px;
+      padding: 24px 0;
+    }
+    .dday-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .dday-info { flex: 1; min-width: 0; }
+    .dday-name { font-weight: 700; font-size: 15px; color: #1e293b; }
+    .dday-date { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .dday-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .dday-badge {
+      font-size: 20px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+    .dday-badge.future { color: #4f46e5; background: #eef2ff; }
+    .dday-badge.today  { color: #059669; background: #d1fae5; }
+    .dday-badge.past   { color: #dc2626; background: #fee2e2; }
+
+    /* ══════════════════════════════
+       2. 글자수
+    ══════════════════════════════ */
+    .counter-textarea {
+      min-height: 200px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    .counter-actions { display: flex; gap: 8px; margin: 10px 0 16px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-val   { font-size: 30px; font-weight: 800; color: #4f46e5; }
+    .stat-label { font-size: 12px; color: #94a3b8; margin-top: 4px; font-weight: 600; }
+
+    /* ══════════════════════════════
+       3. QR코드
+    ══════════════════════════════ */
+    .qr-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .qr-options .form-group { flex: 1; min-width: 110px; margin-bottom: 0; }
+    .qr-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    #qr-box {
+      border: 2px dashed #c7d2fe;
+      border-radius: 14px;
+      padding: 20px;
+      min-width: 200px;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafafa;
+    }
+    .qr-placeholder {
+      color: #94a3b8;
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════════════
+       4. 워터마크
+    ══════════════════════════════ */
+    .upload-zone {
+      border: 2px dashed #c7d2fe;
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #f5f3ff;
+      transition: all .2s;
+      margin-bottom: 20px;
+    }
+    .upload-zone:hover { border-color: #4f46e5; background: #eef2ff; }
+    .upload-zone.drag  { border-color: #4f46e5; background: #eef2ff; }
+    .upload-icon { font-size: 40px; margin-bottom: 10px; }
+    .upload-zone p { color: #64748b; font-size: 14px; }
+    .upload-zone small { color: #94a3b8; font-size: 12px; }
+
+    .wm-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .wm-opts .form-group { margin-bottom: 0; }
+
+    #wm-canvas-wrap {
+      display: none;
+      margin-bottom: 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #wm-canvas { width: 100%; display: block; }
+    #wm-file { display: none; }
+
+    /* ── Responsive ── */
+    @media (max-width: 560px) {
+      .tab-btn { font-size: 11px; padding: 9px 4px; }
+      .card    { padding: 18px; }
+      .wm-opts { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .dday-badge { font-size: 16px; padding: 5px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ 일상 도구 모음</h1>
+  <p>자주 쓰는 도구를 한 곳에서 바로 사용하세요</p>
+</header>
+
+<div class="container">
+
+  <!-- Tab Nav -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dday',0)">📅 D-Day</button>
+    <button class="tab-btn"        onclick="switchTab('counter',1)">✏️ 글자수</button>
+    <button class="tab-btn"        onclick="switchTab('qr',2)">📱 QR코드</button>
+    <button class="tab-btn"        onclick="switchTab('wm',3)">🖼️ 워터마크</button>
+  </div>
+
+  <!-- ══ 1. D-Day ══ -->
+  <div id="dday" class="tab-content active">
+    <div class="card">
+      <div class="card-title">📅 D-Day 계산기</div>
+      <div class="today-bar" id="today-bar"></div>
+
+      <div class="dday-form">
+        <div class="form-group">
+          <label>이벤트 이름</label>
+          <input type="text" id="ev-name" placeholder="예: 생일, 시험, 여행…" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label>날짜</label>
+          <input type="date" id="ev-date">
+        </div>
+        <button class="btn btn-primary" onclick="addDDay()" style="align-self:flex-end;height:42px;">추가</button>
+      </div>
+
+      <div class="dday-list" id="dday-list">
+        <div class="dday-empty">이벤트를 추가하면 여기에 표시됩니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 2. 글자수 ══ -->
+  <div id="counter" class="tab-content">
+    <div class="card">
+      <div class="card-title">✏️ 글자수 세기</div>
+      <textarea class="counter-textarea" id="cnt-text"
+        placeholder="여기에 텍스트를 입력하거나 붙여넣으세요…"
+        oninput="countChars()"></textarea>
+      <div class="counter-actions">
+        <button class="btn btn-secondary" onclick="cnt_clear()">초기화</button>
+        <button class="btn btn-secondary" onclick="cnt_copy()">복사</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="s-total">0</div>
+          <div class="stat-label">전체 글자수 (공백 포함)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-nospace">0</div>
+          <div class="stat-label">글자수 (공백 제외)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-words">0</div>
+          <div class="stat-label">단어 수</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-lines">0</div>
+          <div class="stat-label">줄 수</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 3. QR코드 ══ -->
+  <div id="qr" class="tab-content">
+    <div class="card">
+      <div class="card-title">📱 QR코드 생성기</div>
+      <div class="form-group">
+        <label>내용 입력</label>
+        <input type="text" id="qr-input"
+          placeholder="URL, 텍스트, 전화번호 등을 입력하세요"
+          oninput="qrDebounce()">
+      </div>
+      <div class="qr-options">
+        <div class="form-group">
+          <label>전경색</label>
+          <input type="color" id="qr-fg" value="#000000" onchange="qrGenerate()">
+        </div>
+        <div class="form-group">
+          <label>배경색</label>
+          <input type="color" id="qr-bg" value="#ffffff" onchange="qrGenerate()">
+        </div>
+        <div class="form-group">
+          <label>크기</label>
+          <select id="qr-size" onchange="qrGenerate()">
+            <option value="160">160px (소)</option>
+            <option value="220" selected>220px (중)</option>
+            <option value="300">300px (대)</option>
+          </select>
+        </div>
+      </div>
+      <div class="qr-stage">
+        <div id="qr-box">
+          <div class="qr-placeholder">텍스트를 입력하면<br>QR코드가 생성됩니다</div>
+        </div>
+        <button class="btn btn-primary" id="qr-dl" style="display:none" onclick="qrDownload()">
+          ⬇ QR코드 저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 4. 워터마크 ══ -->
+  <div id="wm" class="tab-content">
+    <div class="card">
+      <div class="card-title">🖼️ 워터마크 삽입</div>
+
+      <div class="upload-zone" id="upload-zone"
+        onclick="document.getElementById('wm-file').click()"
+        ondragover="wmDragOver(event)"
+        ondragleave="wmDragLeave()"
+        ondrop="wmDrop(event)">
+        <input type="file" id="wm-file" accept="image/*" onchange="wmLoad(event)">
+        <div class="upload-icon">📂</div>
+        <p>클릭하거나 이미지를 끌어다 놓으세요</p>
+        <small>JPG · PNG · GIF · WebP · BMP 지원</small>
+      </div>
+
+      <div class="wm-opts">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>워터마크 텍스트</label>
+          <input type="text" id="wm-text" placeholder="삽입할 텍스트를 입력하세요" oninput="wmRender()">
+        </div>
+        <div class="form-group">
+          <label>글꼴 크기</label>
+          <input type="number" id="wm-size" value="48" min="8" max="500" oninput="wmRender()">
+        </div>
+        <div class="form-group">
+          <label>글자 색상</label>
+          <input type="color" id="wm-color" value="#ffffff" oninput="wmRender()">
+        </div>
+        <div class="form-group">
+          <label>투명도: <span id="wm-opval">70</span>%</label>
+          <input type="range" id="wm-opacity" min="5" max="100" value="70"
+            oninput="document.getElementById('wm-opval').textContent=this.value; wmRender()">
+        </div>
+        <div class="form-group">
+          <label>위치</label>
+          <select id="wm-pos" onchange="wmRender()">
+            <option value="tl">좌상단</option>
+            <option value="tc">상단 중앙</option>
+            <option value="tr">우상단</option>
+            <option value="ml">좌측 중앙</option>
+            <option value="mc">정중앙</option>
+            <option value="mr">우측 중앙</option>
+            <option value="bl">좌하단</option>
+            <option value="bc" selected>하단 중앙</option>
+            <option value="br">우하단</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>폰트</label>
+          <select id="wm-font" onchange="wmRender()">
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Impact">Impact (두꺼운)</option>
+            <option value="'Courier New'">Courier New</option>
+            <option value="Verdana">Verdana</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="wm-canvas-wrap">
+        <canvas id="wm-canvas"></canvas>
+      </div>
+
+      <button class="btn btn-primary" id="wm-dl" style="display:none" onclick="wmDownload()">
+        ⬇ 이미지 저장 (PNG)
+      </button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- QRCode lib loaded last so DOM is ready -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ════════════════════════════════════════
+   Tab switching
+════════════════════════════════════════ */
+function switchTab(id, idx) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   1. D-Day Calculator
+════════════════════════════════════════ */
+const ddays = [];
+
+function ddayUpdate() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const wd = ['일','월','화','수','목','금','토'][today.getDay()];
+  document.getElementById('today-bar').textContent =
+    `오늘: ${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일 (${wd}요일)`;
+}
+
+function calcDiff(dateStr) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const tgt   = new Date(dateStr + 'T00:00:00');
+  return Math.round((tgt - today) / 86400000);
+}
+
+function addDDay() {
+  const name = document.getElementById('ev-name').value.trim();
+  const date = document.getElementById('ev-date').value;
+  if (!name) { alert('이벤트 이름을 입력해주세요.'); return; }
+  if (!date) { alert('날짜를 선택해주세요.'); return; }
+  ddays.push({ name, date, id: Date.now() });
+  renderDDays();
+  document.getElementById('ev-name').value = '';
+  document.getElementById('ev-date').value = '';
+}
+
+function removeDDay(id) {
+  const i = ddays.findIndex(d => d.id === id);
+  if (i !== -1) { ddays.splice(i, 1); renderDDays(); }
+}
+
+function renderDDays() {
+  const list = document.getElementById('dday-list');
+  if (!ddays.length) {
+    list.innerHTML = '<div class="dday-empty">이벤트를 추가하면 여기에 표시됩니다.</div>';
+    return;
+  }
+  list.innerHTML = ddays.map(d => {
+    const diff  = calcDiff(d.date);
+    const label = diff === 0 ? 'D-Day' : diff > 0 ? `D-${diff}` : `D+${-diff}`;
+    const cls   = diff === 0 ? 'today' : diff > 0 ? 'future' : 'past';
+    const dt    = new Date(d.date + 'T00:00:00');
+    const dateStr = `${dt.getFullYear()}. ${dt.getMonth()+1}. ${dt.getDate()}.`;
+    return `
+      <div class="dday-item">
+        <div class="dday-info">
+          <div class="dday-name">${escHtml(d.name)}</div>
+          <div class="dday-date">${dateStr}</div>
+        </div>
+        <div class="dday-right">
+          <span class="dday-badge ${cls}">${label}</span>
+          <button class="btn btn-danger btn-sm" onclick="removeDDay(${d.id})">삭제</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+document.getElementById('ev-name').addEventListener('keydown', e => { if (e.key==='Enter') addDDay(); });
+document.getElementById('ev-date').addEventListener('keydown', e => { if (e.key==='Enter') addDDay(); });
+
+ddayUpdate();
+setInterval(ddayUpdate, 60000);
+
+/* ════════════════════════════════════════
+   2. Character Counter
+════════════════════════════════════════ */
+function countChars() {
+  const text = document.getElementById('cnt-text').value;
+  document.getElementById('s-total').textContent   = text.length.toLocaleString();
+  document.getElementById('s-nospace').textContent = text.replace(/\s/g,'').length.toLocaleString();
+  document.getElementById('s-words').textContent   = text.trim() === '' ? 0 : text.trim().split(/\s+/).length.toLocaleString();
+  document.getElementById('s-lines').textContent   = text === '' ? 1 : text.split('\n').length.toLocaleString();
+}
+
+function cnt_clear() {
+  document.getElementById('cnt-text').value = '';
+  countChars();
+}
+
+function cnt_copy() {
+  const text = document.getElementById('cnt-text').value;
+  if (!text) return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => flashMsg('복사되었습니다!'));
+  } else {
+    document.getElementById('cnt-text').select();
+    document.execCommand('copy');
+    flashMsg('복사되었습니다!');
+  }
+}
+
+function flashMsg(msg) {
+  const el = document.createElement('div');
+  el.textContent = msg;
+  Object.assign(el.style, {
+    position:'fixed', bottom:'30px', left:'50%', transform:'translateX(-50%)',
+    background:'#1e293b', color:'white', padding:'10px 20px',
+    borderRadius:'10px', fontSize:'14px', fontWeight:'600',
+    zIndex:'9999', opacity:'1', transition:'opacity .4s'
+  });
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 400); }, 1500);
+}
+
+/* ════════════════════════════════════════
+   3. QR Code Generator
+════════════════════════════════════════ */
+let qrTimer = null;
+let qrInst  = null;
+
+function qrDebounce() {
+  clearTimeout(qrTimer);
+  qrTimer = setTimeout(qrGenerate, 350);
+}
+
+function qrGenerate() {
+  const text = document.getElementById('qr-input').value.trim();
+  const box  = document.getElementById('qr-box');
+  const dlBtn = document.getElementById('qr-dl');
+
+  if (!text) {
+    box.innerHTML = '<div class="qr-placeholder">텍스트를 입력하면<br>QR코드가 생성됩니다</div>';
+    dlBtn.style.display = 'none';
+    qrInst = null;
+    return;
+  }
+
+  const fg   = document.getElementById('qr-fg').value;
+  const bg   = document.getElementById('qr-bg').value;
+  const size = parseInt(document.getElementById('qr-size').value);
+
+  box.innerHTML = '';
+  try {
+    qrInst = new QRCode(box, {
+      text, width: size, height: size,
+      colorDark: fg, colorLight: bg,
+      correctLevel: QRCode.CorrectLevel.H
+    });
+    dlBtn.style.display = 'block';
+  } catch(e) {
+    box.innerHTML = '<div class="qr-placeholder" style="color:#dc2626">생성 실패<br>텍스트를 확인해주세요</div>';
+    dlBtn.style.display = 'none';
+  }
+}
+
+function qrDownload() {
+  const canvas = document.querySelector('#qr-box canvas');
+  if (canvas) {
+    const a = document.createElement('a');
+    a.download = 'qrcode.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    return;
+  }
+  const img = document.querySelector('#qr-box img');
+  if (img) {
+    const a = document.createElement('a');
+    a.download = 'qrcode.png';
+    a.href = img.src;
+    a.click();
+  }
+}
+
+/* ════════════════════════════════════════
+   4. Watermark Tool
+════════════════════════════════════════ */
+let wmImg = null;
+
+function wmLoad(e) {
+  const file = e.target.files[0];
+  if (file) wmReadFile(file);
+}
+
+function wmReadFile(file) {
+  if (!file.type.startsWith('image/')) { alert('이미지 파일만 지원합니다.'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => { wmImg = img; wmRender(); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function wmRender() {
+  if (!wmImg) return;
+
+  const wrap  = document.getElementById('wm-canvas-wrap');
+  const canvas = document.getElementById('wm-canvas');
+  const ctx   = canvas.getContext('2d');
+
+  canvas.width  = wmImg.naturalWidth;
+  canvas.height = wmImg.naturalHeight;
+  ctx.drawImage(wmImg, 0, 0);
+
+  wrap.style.display = 'block';
+  document.getElementById('wm-dl').style.display = 'block';
+
+  const text    = document.getElementById('wm-text').value;
+  if (!text) return;
+
+  const opacity = document.getElementById('wm-opacity').value / 100;
+  const size    = parseInt(document.getElementById('wm-size').value) || 48;
+  const color   = document.getElementById('wm-color').value;
+  const pos     = document.getElementById('wm-pos').value;
+  const font    = document.getElementById('wm-font').value;
+
+  ctx.globalAlpha = opacity;
+  ctx.font        = `bold ${size}px ${font}`;
+  ctx.fillStyle   = color;
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth   = Math.max(1, size / 18);
+  ctx.lineJoin    = 'round';
+
+  const W = canvas.width, H = canvas.height;
+  const tw = ctx.measureText(text).width;
+  const th = size;
+  const pad = Math.max(size * 0.6, 20);
+
+  const xMap = { l: pad, c: (W - tw) / 2, r: W - tw - pad };
+  const yMap = { t: pad + th, m: H / 2 + th / 3, b: H - pad };
+  const xKey = pos[1] === 'l' ? 'l' : pos[1] === 'c' ? 'c' : 'r';
+  const yKey = pos[0] === 't' ? 't' : pos[0] === 'm' ? 'm' : 'b';
+
+  const x = xMap[xKey], y = yMap[yKey];
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+  ctx.globalAlpha = 1;
+}
+
+function wmDownload() {
+  if (!wmImg) return;
+  const canvas = document.getElementById('wm-canvas');
+  const a = document.createElement('a');
+  a.download = 'watermarked.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+/* Drag & Drop */
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', wmDragOver);
+zone.addEventListener('dragleave', wmDragLeave);
+zone.addEventListener('drop', wmDrop);
+
+function wmDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag');
+}
+function wmDragLeave() {
+  document.getElementById('upload-zone').classList.remove('drag');
+}
+function wmDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) wmReadFile(file);
+}
+</script>
+</body>
+</html>
